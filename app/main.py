@@ -2,10 +2,11 @@ import sys
 
 
 def main():
-    sys.stdout.write("$ ")
-    command = input()
-    print(f"{command}: command not found")
-    pass
+    while True:
+        sys.stdout.write("$ ") 
+        command = input() # read
+        # there should be an eval to check if the command is valid
+        print(f"{command}: command not found") # print
 
 
 if __name__ == "__main__":
