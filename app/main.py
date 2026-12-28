@@ -5,10 +5,12 @@ def main():
     while True:
         sys.stdout.write("$ ") 
         command = input() # read
-        # there should be an eval to check if the command is valid
-        if command == "exit":
+        if command == "exit": # eval
             break
-        print(f"{command}: command not found") # print
+        elif command.startswith("echo "): # eval
+            print(command[5:]) # print
+        else: # eval
+            print(f"{command}: command not found") # print
 
 
 if __name__ == "__main__":
