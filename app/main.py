@@ -2,21 +2,22 @@ import sys
 import os
 
 
-def handle_exit(args): # exit the program
+def handle_exit(args: list[str]) -> None: # exit the program
     sys.exit(0)
 
-def handle_echo(args): # print
-    print(args)
+def handle_echo(args: list[str]) -> None: # print
+    print(" ".join(args))
 
-def handle_type(args): # check if the command is built-in
-    if args in BUILTINS:
-        print(f"{args} is a shell builtin")
-        return
-    executable_path = find_executable(args)
-    if executable_path:
-        print(f"{args} is {executable_path}")
-        return
-    print(f"{args}: not found")
+def handle_type(args: list[str]) -> None: 
+    for arg in args:
+        if arg in BUILTINS:
+            print(f"{arg} is a shell builtin")
+            continue
+        executable_path = find_executable(arg)
+        if executable_path:
+            print(f"{arg} is {executable_path}")
+            continue
+        print(f"{arg}: not found")
 
 def find_executable(name: str) -> str | None:
     path_env = os.getenv("PATH")
@@ -29,6 +30,14 @@ def find_executable(name: str) -> str | None:
             return path
     return None
 
+def execute_external(executable_path: str, parts: list[str]) -> None:
+    pid = os.fork()
+    if pid == 0: # child process
+        os.execv(executable_path, parts)
+    else: # shell process (parent)
+        os.waitpid(pid, 0)
+
+
 BUILTINS = {
     "exit": handle_exit,
     "echo": handle_echo,
@@ -40,15 +49,21 @@ def main():
     while True: # Read-Eval-Print Loop (REPL)
         sys.stdout.write("$ ") 
         command = input() # Read
-        parts = command.split(maxsplit=1) # Parsing
+        parts = command.split() # Parsing
         if not parts: # Check if empty input
             continue
         name = parts[0] # extract command
-        args = parts[1] if len(parts) > 1 else "" # extract command arguments
+        args = parts[1:] 
         if name in BUILTINS: 
-            BUILTINS[name](args) 
-        else: 
-            print(f"{name}: command not found") 
+            BUILTINS[name](args)
+            continue
+        executable_path = find_executable(name)
+        if not executable_path:
+            print(f"{name}: command not found")
+            continue
+        execute_external(executable_path, parts)
+        
+
 
 
 if __name__ == "__main__":
