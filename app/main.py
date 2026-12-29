@@ -30,7 +30,7 @@ def handle_cd(args: list[str]) -> None:
         print("cd: HOME not set", file=sys.stderr)
         return
     try:
-        os.chdir(destination)
+        os.chdir(os.path.expanduser(destination))
     except OSError as e:
         print(f"cd: {destination}: {e.strerror}", file=sys.stderr)
 
