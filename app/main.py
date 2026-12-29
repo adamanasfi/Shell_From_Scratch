@@ -21,7 +21,20 @@ def handle_type(args: list[str]) -> None:
 def handle_pwd(_args: list[str]) -> None: # can work as an external executable
     print(os.getcwd())
 
+def handle_cd(args: list[str]) -> None:
+    if len(args) > 1:
+        print("cd: too many arguments", file=sys.stderr)
+        return
+    destination = args[0] if args else os.getenv("HOME")
+    if destination is None:
+        print("cd: HOME not set", file=sys.stderr)
+        return
+    try:
+        os.chdir(destination)
+    except OSError as e:
+        print(f"cd: {destination}: {e.strerror}", file=sys.stderr)
 
+    
 def find_executable(name: str) -> str | None:
     path_env = os.getenv("PATH")
     if not path_env:
@@ -46,6 +59,7 @@ BUILTINS = {
     "echo": handle_echo,
     "type": handle_type,
     "pwd": handle_pwd,
+    "cd": handle_cd,
 }
 
 
