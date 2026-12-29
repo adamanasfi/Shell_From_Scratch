@@ -1,8 +1,7 @@
 import sys
 import os
 
-
-def handle_exit(args: list[str]) -> None: # exit the program
+def handle_exit(_args: list[str]) -> None: # exit the program
     sys.exit(0)
 
 def handle_echo(args: list[str]) -> None: # print
@@ -18,6 +17,10 @@ def handle_type(args: list[str]) -> None:
             print(f"{arg} is {executable_path}")
             continue
         print(f"{arg}: not found")
+
+def handle_pwd(_args: list[str]) -> None: # can work as an external executable
+    print(os.getcwd())
+
 
 def find_executable(name: str) -> str | None:
     path_env = os.getenv("PATH")
@@ -42,6 +45,7 @@ BUILTINS = {
     "exit": handle_exit,
     "echo": handle_echo,
     "type": handle_type,
+    "pwd": handle_pwd,
 }
 
 
